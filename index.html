@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu Personal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff8f0;color:#1c1917}
+header{background:#1c1917;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:20px}header b span{color:#a3e635}
+main{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+.card{background:#fff;border:1px solid #fed7aa;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+h1{font-size:28px;margin:8px 0}h2{font-size:20px;margin:4px 0 10px}h3{margin:10px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6d3d1;border-radius:10px;margin:5px 0 10px;font-size:16px;background:#fff}
+label{font-size:13px;font-weight:600;color:#57534e}
+button{background:#ea580c;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}
+button.sec{background:#e7e5e4;color:#1c1917}button.green{background:#65a30d}button.red{background:#dc2626}button.small{padding:7px 10px;font-size:13px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e7e5e4;display:flex;overflow-x:auto;z-index:5}
+.tabs button{flex:1;background:none;color:#57534e;border-radius:0;padding:13px 6px;font-size:13px;white-space:nowrap}
+.tabs button.on{color:#ea580c;border-top:3px solid #ea580c}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.big{font-size:32px;font-weight:800}.muted{color:#78716c;font-size:14px}.ok{color:#65a30d;font-weight:700}.err{color:#dc2626;font-weight:600}
+.badge{display:inline-block;background:#fef3c7;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid #f5f5f4;text-align:left}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}img.meal{width:100%;border-radius:12px}
+.progressbar{height:12px;background:#e7e5e4;border-radius:99px;overflow:hidden}.progressbar div{height:100%;background:#a3e635}
+a{color:#ea580c}.center{text-align:center}.sil{display:flex;justify-content:space-around;text-align:center}
+</style></head><body>
+<header><b>Meu <span>Personal</span></b><span id="who"></span></header>
+<main id="app"><p>Carregando…</p></main>
+<script>
+const SUPABASE_URL="https://c--4170b679-ff06-4e1b-af3d-3596f4347cc6-prod.lovable.cloud", SUPABASE_KEY="sb_publishable_sqokkFK6IG5HhY4HaxCFyw_6W4VzxJi";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const FOODS=[["Arroz branco cozido", 128], ["Arroz integral cozido", 124], ["Feijão carioca cozido", 76], ["Feijão preto cozido", 77], ["Macarrão cozido", 157], ["Pão francês", 300], ["Pão de forma", 253], ["Pão de forma integral", 250], ["Pão de queijo", 363], ["Tapioca", 240], ["Cuscuz de milho", 113], ["Aveia em flocos", 394], ["Granola", 420], ["Batata inglesa cozida", 52], ["Batata doce cozida", 77], ["Batata frita", 267], ["Mandioca cozida", 125], ["Farofa", 406], ["Peito de frango grelhado", 159], ["Coxa de frango assada", 215], ["Carne bovina grelhada (patinho)", 219], ["Carne moída refogada", 212], ["Picanha grelhada", 289], ["Linguiça grelhada", 296], ["Carne de porco (lombo) assada", 210], ["Tilápia grelhada", 128], ["Salmão grelhado", 229], ["Atum em conserva", 166], ["Sardinha em conserva", 285], ["Ovo cozido", 146], ["Ovo frito", 240], ["Ovo mexido", 200], ["Leite integral", 61], ["Leite desnatado", 35], ["Iogurte natural", 51], ["Queijo minas frescal", 264], ["Queijo muçarela", 330], ["Requeijão", 257], ["Manteiga", 726], ["Presunto", 94], ["Banana", 98], ["Maçã", 56], ["Laranja", 46], ["Mamão", 40], ["Manga", 64], ["Abacaxi", 48], ["Melancia", 33], ["Uva", 53], ["Morango", 30], ["Abacate", 96], ["Açaí (polpa com xarope)", 110], ["Alface", 11], ["Tomate", 15], ["Cenoura crua", 34], ["Brócolis cozido", 25], ["Couve refogada", 90], ["Abóbora cozida", 48], ["Salada de legumes", 40], ["Azeite de oliva", 884], ["Castanha-do-pará", 643], ["Amendoim torrado", 606], ["Pasta de amendoim", 590], ["Whey protein", 400], ["Café sem açúcar", 2], ["Café com leite", 40], ["Açúcar", 387], ["Suco de laranja natural", 45], ["Refrigerante", 42], ["Cerveja", 41], ["Água de coco", 22], ["Pizza de muçarela", 270], ["Hambúrguer (lanche)", 260], ["Coxinha", 283], ["Pastel de carne", 388], ["Feijoada", 117], ["Strogonoff de frango", 157], ["Lasanha à bolonhesa", 165], ["Brigadeiro", 400], ["Chocolate ao leite", 540], ["Bolo simples", 320], ["Sorvete", 200], ["Doce de leite", 306]];
+const EXERCISES=[["Corrida",9.8,1],["Caminhada",3.5,1],["Musculação",5,0],["Bicicleta",7.5,1],["Natação",8,1],["Funcional",8,0],["Pular corda",11,0],["Dança",5,0],["Futebol",7,0],["Yoga / Alongamento",2.5,0]];
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>d?d.split("-").reverse().join("/"):"";
+let me=null, tab="progresso", adminTab="alunos", selectedStudent=null, mealItems=[];
+function msg(t,cls="err"){const e=$("#msg");if(e){e.textContent=t;e.className=cls}}
+function email(u){return u.trim().toLowerCase()+"@app.local"}
+function validUser(u){return /^[a-z0-9._-]{3,30}$/.test(u.trim().toLowerCase())}
+
+function authScreen(mode="aluno",view="entrar"){
+  $("#who").innerHTML="";
+  const personal=mode==="personal";
+  app.innerHTML=`<div class="card center"><h1>${personal?"Acesso do personal":"Área do aluno"}</h1>
+  <p class="muted">${personal?"Entre com o login do personal.":"Acompanhe seu progresso, treinos e alimentação."}</p>
+  ${personal?"":`<button class="${view==="entrar"?"":"sec"}" onclick="authScreen('aluno','entrar')">Entrar</button>
+  <button class="${view==="cadastrar"?"":"sec"}" onclick="authScreen('aluno','cadastrar')">Cadastrar</button>`}
+  <div style="text-align:left;margin-top:12px">
+  ${view==="cadastrar"&&!personal?`<label>Nome completo</label><input id="name" autocomplete="name">`:""}
+  <label>Login</label><input id="user" autocomplete="username" autocapitalize="none">
+  <label>Senha</label><input id="pass" type="password" autocomplete="${view==="cadastrar"?"new-password":"current-password"}">
+  <p id="msg"></p>
+  <button style="width:100%" onclick="${view==="cadastrar"&&!personal?"doRegister()":`doLogin(${personal})`}">${view==="cadastrar"&&!personal?"Cadastrar":"Entrar"}</button>
+  </div></div>
+  <p class="center muted">${personal?`<a href="#" onclick="authScreen('aluno');return false">Voltar para a área do aluno</a>`:`<a href="#" onclick="authScreen('personal');return false">Acesso do personal</a>`}</p>`;
+}
+async function doLogin(personal){
+  const u=$("#user").value,p=$("#pass").value;
+  if(!validUser(u))return msg("Login inválido: 3 a 30 caracteres (letras, números, ponto, hífen ou sublinhado).");
+  msg("Entrando…","muted");
+  const{error}=await sb.auth.signInWithPassword({email:email(u),password:p});
+  if(error)return msg("Login ou senha incorretos.");
+  await loadMe();
+  if(personal&&me&&!me.isAdmin){await sb.auth.signOut();me=null;authScreen("personal");msg("Este login não é do personal.");}
+}
+async function doRegister(){
+  const name=$("#name").value.trim(),u=$("#user").value.trim().toLowerCase(),p=$("#pass").value;
+  if(name.length<2)return msg("Informe seu nome completo.");
+  if(!validUser(u))return msg("Login inválido: 3 a 30 caracteres (letras, números, ponto, hífen ou sublinhado).");
+  if(p.length<6)return msg("A senha deve ter pelo menos 6 caracteres.");
+  msg("Cadastrando…","muted");
+  const{data:rpcData,error:rpcErr}=await sb.rpc("register_student",{p_username:u,p_full_name:name,p_password:p});
+  if(!rpcErr){authScreen("aluno","entrar");msg("Cadastro enviado! Aguarde o personal aprovar para entrar.","ok");return}
+  if(!/PGRST202|Could not find the function|schema cache/i.test(rpcErr.message||"")){
+    return msg(/username_in_use|já está em uso/i.test(rpcErr.message||"")?"Este login já está em uso.":/invalid_/i.test(rpcErr.message||"")?"Confira o login e a senha e tente de novo.":"Não foi possível cadastrar. Tente outra senha.");}
+  const{data,error}=await sb.auth.signUp({email:email(u),password:p});
+  if(error)return msg(/already|registered/i.test(error.message)?"Este login já está em uso.":/signup|disabled|not allowed/i.test(error.message)?"Cadastro temporariamente indisponível. Fale com o personal para criar seu acesso.":"Não foi possível cadastrar. Tente outra senha.");
+  let user=data.user;
+  if(!data.session){const r=await sb.auth.signInWithPassword({email:email(u),password:p});if(r.error)return msg("Cadastro criado, mas não consegui entrar para concluir. Tente entrar.");user=r.data.user;}
+  const pe=await sb.from("profiles").insert({id:user.id,username:u,full_name:name,status:"pending"});
+  if(pe.error){await sb.auth.signOut();return msg(/duplicate|unique/i.test(pe.error.message)?"Este login já está em uso.":"Não foi possível concluir o cadastro.");}
+  await sb.from("user_roles").insert({user_id:user.id,role:"student"});
+  await sb.auth.signOut();
+  authScreen("aluno","entrar");msg("Cadastro enviado! Aguarde o personal aprovar para entrar.","ok");
+}
+async function loadMe(){
+  const{data}=await sb.auth.getUser();
+  if(!data.user){me=null;authScreen();return}
+  const[pr,ro]=await Promise.all([sb.from("profiles").select("*").eq("id",data.user.id).maybeSingle(),
+    sb.from("user_roles").select("role").eq("user_id",data.user.id)]);
+  me={id:data.user.id,profile:pr.data,isAdmin:(ro.data||[]).some(r=>r.role==="admin")};
+  render();
+}
+async function signOut(){await sb.auth.signOut();me=null;selectedStudent=null;authScreen()}
+function shell(title,tabs,active,fn){
+  $("#who").innerHTML=`<button class="sec small" onclick="signOut()">Sair</button>`;
+  app.innerHTML=`<h1>${esc(title)}</h1><div id="content"><p>Carregando…</p></div>
+  <nav class="tabs">${tabs.map(t=>`<button class="${t[0]===active?"on":""}" onclick="${fn}('${t[0]}')">${t[1]}</button>`).join("")}</nav>`;
+}
+function setTab(t){tab=t;render()} function setAdminTab(t){adminTab=t;render()}
+function render(){
+  if(!me||!me.profile){app.innerHTML=`<div class="card center"><h1>Cadastro em análise</h1><p>Seu cadastro ainda não foi concluído ou aprovado pelo personal.</p><button onclick="signOut()">Sair</button></div>`;return}
+  if(me.isAdmin)return renderAdmin();
+  if(me.profile.status!=="approved"){app.innerHTML=`<div class="card center"><h1>${me.profile.status==="rejected"?"Cadastro recusado":"Aguardando aprovação"}</h1><p>${me.profile.status==="rejected"?"Fale com o personal para mais informações.":"O personal precisa aprovar seu cadastro para você acessar o app."}</p><button onclick="signOut()">Sair</button></div>`;return}
+  shell("Olá, "+me.profile.full_name.split(" ")[0]+"!",[["progresso","Progresso"],["treinos","Treinos"],["comida","Comida"],["calendario","Calendário"],["feed","Feed"],["conta","Minha conta"]],tab,"setTab");
+  ({progresso:()=>viewProgress(me.id,false),treinos:()=>viewWorkouts(me.id,false),comida:()=>viewMeals(me.id,false),calendario:()=>viewCalendar(me.id,false),feed:viewFeed,conta:viewAccount}[tab])();
+}
+// ---------- Progresso ----------
+function silhouette(w,waist,label){
+  const scale=Math.max(.55,Math.min(1.5,(waist||w*1.4)/85));
+  return `<div><svg width="110" height="190" viewBox="0 0 110 190"><circle cx="55" cy="22" r="16" fill="#fdba74"/>
+  <path d="M55 40 C ${55-26*scale} 55, ${55-24*scale} 95, ${55-14*scale} 120 L ${55-10*scale} 180 L ${55-2} 180 L 55 130 L ${55+2} 180 L ${55+10*scale} 180 L ${55+14*scale} 120 C ${55+24*scale} 95, ${55+26*scale} 55, 55 40" fill="#ea580c"/></svg>
+  <div><b>${label}</b><br>${w} kg</div></div>`;
+}
+function valueAt(pts,date){
+  if(!pts.length||date<pts[0].date)return null;
+  if(date>=pts[pts.length-1].date)return pts[pts.length-1].value;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];
+    if(date<=b.date){const span=(new Date(b.date)-new Date(a.date))/864e5,t=span?(new Date(date)-new Date(a.date))/864e5/span:0;return a.value+(b.value-a.value)*t}}
+  return pts[pts.length-1].value;
+}
+async function viewProgress(uid,readonly){
+  const{data}=await sb.from("measurements").select("*").eq("user_id",uid).order("measured_on");
+  const m=data||[],c=$("#content");if(!c)return;
+  const first=m[0],last=m[m.length-1];
+  let chart="<p class='muted'>Registre pelo menos duas medições para ver o gráfico.</p>";
+  if(m.length>1){
+    const ws=m.map(x=>+x.weight_kg),min=Math.min(...ws)-2,max=Math.max(...ws)+2;
+    const pts=m.map((x,i)=>`${20+i*(300/(m.length-1))},${130-((+x.weight_kg-min)/(max-min))*110}`).join(" ");
+    chart=`<svg viewBox="0 0 340 150" style="width:100%"><polyline points="${pts}" fill="none" stroke="#ea580c" stroke-width="3"/>
+    ${m.map((x,i)=>`<circle cx="${20+i*(300/(m.length-1))}" cy="${130-((+x.weight_kg-min)/(max-min))*110}" r="4" fill="#65a30d"/><text x="${14+i*(300/(m.length-1))}" y="148" font-size="10">${fmtD(x.measured_on).slice(0,5)}</text>`).join("")}</svg>`;
+  }
+  const dyn=[7,15,30,90].map(d=>{
+    if(m.length<2)return `<tr><td>${d} dias</td><td>—</td></tr>`;
+    const pts=m.map(x=>({date:x.measured_on,value:+x.weight_kg}));
+    const ref=new Date(last.measured_on);ref.setDate(ref.getDate()-d);
+    const before=valueAt(pts,ref.toISOString().slice(0,10));
+    return `<tr><td>${d} dias</td><td>${before===null?"sem dados":((+last.weight_kg-before).toFixed(1).replace(".",",")+" kg")}</td></tr>`;
+  }).join("");
+  c.innerHTML=`
+  ${last?`<div class="card"><div class="row"><div>Peso atual<div class="big">${last.weight_kg} kg</div></div>
+    <div>Desde o início<div class="big">${(+last.weight_kg-+first.weight_kg).toFixed(1).replace(".",",")} kg</div></div></div>
+    <h3>Evolução do peso</h3>${chart}
+    <h3>Composição corporal</h3><p>Gordura: <b>${last.body_fat_pct??"—"}%</b> · Massa magra: <b>${last.lean_mass_pct??"—"}%</b> · Cintura: <b>${last.waist_cm??"—"} cm</b></p>
+    <h3>Antes e agora</h3><div class="sil">${silhouette(+first.weight_kg,first.waist_cm,"Antes")}${silhouette(+last.weight_kg,last.waist_cm,"Agora")}</div>
+    <h3>Dinâmica</h3><table>${dyn}</table></div>`:`<div class="card">Nenhuma medição ainda.</div>`}
+  <div class="card"><h2>Nova medição</h2>
+    <div class="row"><div><label>Data</label><input id="m_date" type="date" value="${today()}"></div>
+    <div><label>Peso (kg)</label><input id="m_w" type="number" step="0.1"></div></div>
+    <div class="row"><div><label>Gordura %</label><input id="m_fat" type="number" step="0.1"></div>
+    <div><label>Massa magra %</label><input id="m_lean" type="number" step="0.1"></div>
+    <div><label>Cintura (cm)</label><input id="m_waist" type="number" step="0.1"></div></div>
+    <div class="row"><div><label>Peito (cm)</label><input id="m_chest" type="number" step="0.1"></div>
+    <div><label>Quadril (cm)</label><input id="m_hip" type="number" step="0.1"></div>
+    <div><label>Braço (cm)</label><input id="m_arm" type="number" step="0.1"></div>
+    <div><label>Coxa (cm)</label><input id="m_thigh" type="number" step="0.1"></div></div>
+    <p id="msg"></p><button onclick="addMeasurement('${uid}')">Salvar medição</button></div>
+  <div class="card"><h2>Histórico</h2><table><tr><th>Data</th><th>Peso</th><th>Gordura</th><th>Cintura</th></tr>
+  ${m.slice().reverse().map(x=>`<tr><td>${fmtD(x.measured_on)}</td><td>${x.weight_kg} kg</td><td>${x.body_fat_pct??"—"}%</td><td>${x.waist_cm??"—"} cm</td></tr>`).join("")}</table></div>`;
+}
+async function addMeasurement(uid){
+  const v=id=>{const x=$(id).value;return x===""?null:+x};
+  if(!v("#m_w"))return msg("Informe o peso.");
+  const{error}=await sb.from("measurements").insert({user_id:uid,measured_on:$("#m_date").value,weight_kg:v("#m_w"),
+    body_fat_pct:v("#m_fat"),lean_mass_pct:v("#m_lean"),waist_cm:v("#m_waist"),chest_cm:v("#m_chest"),hip_cm:v("#m_hip"),arm_cm:v("#m_arm"),thigh_cm:v("#m_thigh")});
+  if(error)return msg("Não foi possível salvar a medição.");
+  me.isAdmin?renderAdminStudent():viewProgress(uid,false);
+}
+// ---------- Treinos ----------
+async function viewWorkouts(uid,readonly){
+  const[w,mi,co,ms]=await Promise.all([
+    sb.from("workouts").select("*").eq("user_id",uid).order("performed_on",{ascending:false}),
+    sb.from("missions").select("*").order("created_at",{ascending:false}),
+    sb.from("mission_completions").select("*").eq("user_id",uid),
+    sb.from("measurements").select("weight_kg").eq("user_id",uid).order("measured_on",{ascending:false}).limit(1)]);
+  const workouts=w.data||[],missions=(mi.data||[]).filter(x=>!x.user_id||x.user_id===uid),done=new Set((co.data||[]).map(x=>x.mission_id));
+  const xp=workouts.reduce((s,x)=>s+x.xp,0)+done.size*50;
+  const level=Math.floor(Math.sqrt(xp/100))+1,start=100*(level-1)**2,next=100*level**2;
+  const dates=new Set(workouts.map(x=>x.performed_on));let streak=0;let cur=new Date();
+  if(!dates.has(today()))cur.setDate(cur.getDate()-1);
+  while(dates.has(cur.toISOString().slice(0,10))){streak++;cur.setDate(cur.getDate()-1)}
+  window._weight=ms.data?.[0]?.weight_kg||70;
+  $("#content").innerHTML=`<div class="card"><div class="row">
+    <div>Nível<div class="big">${level}</div></div><div>XP<div class="big">${xp}</div></div><div>Sequência<div class="big">${streak} dia(s)</div></div></div>
+    <div class="progressbar"><div style="width:${Math.round((xp-start)/(next-start)*100)}%"></div></div>
+    <p class="muted">${next-xp} XP para o nível ${level+1}</p></div>
+  <div class="card"><h2>Missões do personal</h2>${missions.length?missions.map(x=>`<p><b>${esc(x.title)}</b> ${done.has(x.id)?'<span class="badge">feita +50 XP</span>':readonly?"":`<button class="small green" onclick="completeMission('${x.id}')">Marcar feita</button>`}<br><span class="muted">${esc(x.description)}</span></p>`).join(""):"<p class='muted'>Nenhuma missão no momento.</p>"}</div>
+  ${readonly?"":`<div class="card"><h2>Registrar treino</h2>
+    <label>Exercício</label><select id="w_ex">${EXERCISES.map(e=>`<option>${e[0]}</option>`).join("")}</select>
+    <div class="row"><div><label>Data</label><input id="w_date" type="date" value="${today()}"></div>
+    <div><label>Duração (min)</label><input id="w_min" type="number"></div>
+    <div><label>Distância (km, se houver)</label><input id="w_km" type="number" step="0.1"></div></div>
+    <p id="msg"></p><button onclick="addWorkout()">Salvar treino</button></div>`}
+  <div class="card"><h2>Histórico</h2>${workouts.map(x=>`<p><b>${esc(x.exercise)}</b> · ${fmtD(x.performed_on)} · ${x.duration_min} min${x.distance_km?` · ${x.distance_km} km`:""} · +${x.xp} XP · ${x.kcal} kcal</p>`).join("")||"<p class='muted'>Nenhum treino ainda.</p>"}</div>`;
+}
+async function addWorkout(){
+  const ex=$("#w_ex").value,min=+$("#w_min").value,km=$("#w_km").value?+$("#w_km").value:null;
+  if(!min)return msg("Informe a duração.");
+  const met=(EXERCISES.find(e=>e[0]===ex)||[])[1]||5;
+  const{error}=await sb.from("workouts").insert({user_id:me.id,exercise:ex,distance_km:km,duration_min:min,
+    xp:Math.round(min*2+(km||0)*10),kcal:Math.round(met*window._weight*min/60),performed_on:$("#w_date").value});
+  if(error)return msg("Não foi possível salvar o treino.");
+  viewWorkouts(me.id,false);
+}
+async function completeMission(id){
+  const{error}=await sb.from("mission_completions").insert({mission_id:id,user_id:me.id});
+  if(!error)viewWorkouts(me.id,false);
+}
+// ---------- Comida ----------
+async function viewMeals(uid,readonly){
+  const{data}=await sb.from("meals").select("*").eq("user_id",uid).order("eaten_on",{ascending:false});
+  const meals=data||[];
+  let photos={};
+  for(const m of meals)if(m.photo_path){const r=await sb.storage.from("meal-photos").createSignedUrl(m.photo_path,3600);if(r.data)photos[m.id]=r.data.signedUrl}
+  $("#content").innerHTML=`
+  ${readonly?"":`<div class="card"><h2>Calculadora de calorias</h2>
+    <label>Alimento</label><input id="f_name" list="foods" placeholder="Ex.: banana, arroz, ovo cozido">
+    <datalist id="foods">${FOODS.map(f=>`<option value="${esc(f[0])}">`).join("")}</datalist>
+    <label>Quantidade (g)</label><input id="f_g" type="number" value="100">
+    <p id="f_out" class="muted"></p>
+    <button class="sec" onclick="calcFood()">Calcular</button>
+    <button onclick="addFoodItem()">Adicionar à refeição</button>
+    <div id="meal_items"></div>
+    <label>Tipo de refeição</label><select id="meal_type"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Refeição</option></select>
+    <label>Foto do prato (opcional)</label><input id="meal_photo" type="file" accept="image/*">
+    <p id="msg"></p><button class="green" onclick="saveMeal()">Salvar refeição</button></div>`}
+  <div class="card"><h2>Diário</h2>${meals.map(m=>`<p><b>${esc(m.meal_type)}</b> · ${fmtD(m.eaten_on)} · ${m.total_kcal} kcal<br>
+    <span class="muted">${(m.items||[]).map(i=>esc(i.name)+" "+i.grams+"g ("+i.kcal+" kcal)").join(", ")}</span>
+    ${photos[m.id]?`<img class="meal" src="${photos[m.id]}">`:""}</p>`).join("")||"<p class='muted'>Nenhuma refeição ainda.</p>"}</div>`;
+  mealItems=[];renderMealItems();
+}
+function findFood(){const q=$("#f_name").value.trim().toLowerCase();
+  return FOODS.find(f=>f[0].toLowerCase()===q)||FOODS.find(f=>f[0].toLowerCase().includes(q))}
+function calcFood(){const f=findFood(),g=+$("#f_g").value||0;
+  $("#f_out").textContent=f?`${f[0]}: ${Math.round(f[1]*g/100)} kcal em ${g} g (aproximado)`:"Alimento não encontrado na base. Tente outro nome.";
+  return f?{name:f[0],grams:g,kcal:Math.round(f[1]*g/100)}:null}
+function addFoodItem(){const i=calcFood();if(i){mealItems.push(i);renderMealItems()}}
+function renderMealItems(){const e=$("#meal_items");if(e)e.innerHTML=mealItems.length?`<p>${mealItems.map(i=>esc(i.name)+" "+i.grams+"g · "+i.kcal+" kcal").join("<br>")}<br><b>Total: ${mealItems.reduce((s,i)=>s+i.kcal,0)} kcal</b></p>`:""}
+async function saveMeal(){
+  if(!mealItems.length)return msg("Adicione pelo menos um alimento.");
+  let photo=null;const file=$("#meal_photo").files[0];
+  if(file){photo=`${me.id}/${Date.now()}.jpg`;
+    const up=await sb.storage.from("meal-photos").upload(photo,file);
+    if(up.error)photo=null;}
+  const{error}=await sb.from("meals").insert({user_id:me.id,eaten_on:today(),meal_type:$("#meal_type").value,
+    items:mealItems,total_kcal:mealItems.reduce((s,i)=>s+i.kcal,0),photo_path:photo});
+  if(error)return msg("Não foi possível salvar a refeição.");
+  viewMeals(me.id,false);
+}
+// ---------- Calendário ----------
+async function viewCalendar(uid,readonly){
+  const{data}=await sb.from("calendar_events").select("*").eq("user_id",uid).order("event_date");
+  const ev=data||[];
+  $("#content").innerHTML=`
+  ${readonly?"":`<div class="card"><h2>Programar treino</h2>
+    <div class="row"><div><label>Data</label><input id="c_date" type="date" value="${today()}"></div>
+    <div><label>Treino</label><input id="c_title" placeholder="Ex.: Corrida 5 km"></div></div>
+    <p id="msg"></p><button onclick="addEvent()">Adicionar</button></div>`}
+  <div class="card"><h2>Agenda</h2>${ev.map(x=>`<p>${x.done?"✅":"⬜"} <b>${esc(x.title)}</b> · ${fmtD(x.event_date)}
+    ${readonly?"":`<button class="small sec" onclick="toggleEvent('${x.id}',${!x.done})">${x.done?"Desmarcar":"Feito"}</button>
+    <button class="small red" onclick="delEvent('${x.id}')">Excluir</button>`}</p>`).join("")||"<p class='muted'>Nenhum treino programado.</p>"}</div>`;
+}
+async function addEvent(){if(!$("#c_title").value.trim())return msg("Informe o treino.");
+  const{error}=await sb.from("calendar_events").insert({user_id:me.id,event_date:$("#c_date").value,title:$("#c_title").value.trim()});
+  if(error)return msg("Não foi possível adicionar.");viewCalendar(me.id,false)}
+async function toggleEvent(id,done){await sb.from("calendar_events").update({done}).eq("id",id);viewCalendar(me.id,false)}
+async function delEvent(id){await sb.from("calendar_events").delete().eq("id",id);viewCalendar(me.id,false)}
+// ---------- Feed ----------
+function ytId(u){const m=String(u||"").match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/);return m?m[1]:null}
+async function viewFeed(){
+  const[p,l,cm]=await Promise.all([sb.from("feed_posts").select("*").order("created_at",{ascending:false}),
+    sb.from("feed_likes").select("*"),sb.from("feed_comments").select("*").order("created_at")]);
+  const posts=p.data||[],likes=l.data||[],comments=cm.data||[];
+  $("#content").innerHTML=posts.map(x=>{const id=ytId(x.youtube_url);
+    const myLike=likes.some(y=>y.post_id===x.id&&y.user_id===me.id);
+    return `<div class="card"><span class="badge">${x.kind==="video"?"Vídeo":x.kind==="dica"?"Dica":"Promoção"}</span>
+    <h2>${esc(x.title)}</h2><p>${esc(x.body)}</p>
+    ${id?`<iframe src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`:x.youtube_url?`<p><a href="${esc(x.youtube_url)}" target="_blank">Abrir vídeo</a></p>`:""}
+    <p><button class="small ${myLike?"green":"sec"}" onclick="toggleLike('${x.id}',${myLike})">❤️ ${likes.filter(y=>y.post_id===x.id).length}</button>
+    ${me.isAdmin?`<button class="small red" onclick="delPost('${x.id}')">Excluir publicação</button>`:""}</p>
+    ${comments.filter(y=>y.post_id===x.id).map(y=>`<p><b>${esc(y.author_name)}:</b> ${esc(y.body)}</p>`).join("")}
+    <div class="row"><input id="cm_${x.id}" placeholder="Comentar…"><button class="small" onclick="addComment('${x.id}')">Enviar</button></div></div>`}).join("")
+    ||"<div class='card'>Nenhuma publicação ainda.</div>";
+}
+async function toggleLike(id,liked){
+  if(liked)await sb.from("feed_likes").delete().eq("post_id",id).eq("user_id",me.id);
+  else await sb.from("feed_likes").insert({post_id:id,user_id:me.id});
+  viewFeed();
+}
+async function addComment(id){const b=$("#cm_"+id).value.trim();if(!b)return;
+  await sb.from("feed_comments").insert({post_id:id,user_id:me.id,body:b});viewFeed()}
+async function delPost(id){if(confirm("Excluir esta publicação?")){await sb.from("feed_posts").delete().eq("id",id);viewFeed()}}
+// ---------- Conta ----------
+function viewAccount(){
+  $("#content").innerHTML=`<div class="card"><h2>Minha conta</h2>
+  <p>Nome: <b>${esc(me.profile.full_name)}</b><br>Login: <b>${esc(me.profile.username)}</b></p>
+  <label>Senha atual</label><input id="cur_pass" type="password">
+  <label>Nova senha</label><input id="new_pass" type="password">
+  <p id="msg"></p><button onclick="changePassword()">Trocar senha</button></div>`;
+}
+async function changePassword(){
+  const cur=$("#cur_pass").value,nw=$("#new_pass").value;
+  if(nw.length<6)return msg("A nova senha deve ter pelo menos 6 caracteres.");
+  const r=await sb.auth.signInWithPassword({email:email(me.profile.username),password:cur});
+  if(r.error)return msg("Senha atual incorreta.");
+  const{error}=await sb.auth.updateUser({password:nw});
+  msg(error?"Não foi possível trocar a senha.":"Senha trocada com sucesso!",error?"err":"ok");
+}
+// ---------- Personal ----------
+async function renderAdmin(){
+  shell("Área do personal",[["alunos","Alunos"],["sugerir","Sugerir treino"],["publicar","Publicar"],["feed","Feed"],["conta","Minha conta"]],adminTab,"setAdminTab");
+  if(adminTab==="feed")return viewFeed();
+  if(adminTab==="conta")return viewAccount();
+  if(adminTab==="sugerir")return adminSuggest();
+  if(adminTab==="publicar")return adminPublish();
+  const{data}=await sb.from("profiles").select("*").order("created_at");
+  const all=(data||[]).filter(p=>p.id!==me.id);
+  const pending=all.filter(p=>p.status==="pending"),students=all.filter(p=>p.status!=="pending");
+  window._students=all;
+  $("#content").innerHTML=`
+  <div class="card"><h2>Cadastros aguardando aprovação ${pending.length?`<span class="badge">${pending.length} novo(s)</span>`:""}</h2>
+  ${pending.map(p=>`<p><b>${esc(p.full_name)}</b> (${esc(p.username)})
+    <button class="small green" onclick="setStatus('${p.id}','approved')">Aprovar</button>
+    <button class="small red" onclick="setStatus('${p.id}','rejected')">Recusar</button></p>`).join("")||"<p class='muted'>Nenhum cadastro pendente.</p>"}</div>
+  <div class="card"><h2>Alunos</h2>
+  ${students.map(p=>`<p><b>${esc(p.full_name)}</b> (${esc(p.username)}) ${p.is_example?'<span class="badge">exemplo</span>':""} ${p.status==="rejected"?'<span class="badge">recusado</span>':""}
+    <button class="small" onclick="selectStudent('${p.id}')">Acompanhar</button>
+    <button class="small red" onclick="deleteStudent('${p.id}')">Excluir</button></p>`).join("")||"<p class='muted'>Nenhum aluno ainda.</p>"}
+  <p class="muted">Excluir remove o aluno e todos os dados dele do app.</p></div>
+  <div class="card"><h2>Cadastrar aluno</h2>
+    <label>Nome completo</label><input id="a_name"><label>Login</label><input id="a_user" autocapitalize="none">
+    <label>Senha inicial</label><input id="a_pass" type="password"><p id="msg"></p>
+    <button onclick="adminCreate()">Cadastrar aluno aprovado</button></div>
+  <div id="student_detail"></div>`;
+  if(selectedStudent)renderAdminStudent();
+}
+async function setStatus(id,status){await sb.from("profiles").update({status}).eq("id",id);renderAdmin()}
+async function deleteStudent(id){
+  if(!confirm("Excluir este aluno e todos os dados dele?"))return;
+  const{error}=await sb.from("profiles").delete().eq("id",id);
+  if(error)alert("Não foi possível excluir.");
+  if(selectedStudent===id)selectedStudent=null;
+  renderAdmin();
+}
+async function adminCreate(){
+  const name=$("#a_name").value.trim(),u=$("#a_user").value.trim().toLowerCase(),p=$("#a_pass").value;
+  if(name.length<2||!validUser(u)||p.length<6)return msg("Confira nome, login (3-30 caracteres) e senha (mín. 6).");
+  const{data:rpcNew,error:rpcErr}=await sb.rpc("register_student",{p_username:u,p_full_name:name,p_password:p});
+  if(!rpcErr){
+    const newId=rpcNew&&rpcNew.id;
+    if(newId){const ap=await sb.from("profiles").update({status:"approved"}).eq("id",newId);if(ap.error)return msg("Aluno criado, mas não consegui aprovar automaticamente. Aprove na lista de pendentes.");}
+    renderAdmin();return}
+  if(!/PGRST202|Could not find the function|schema cache/i.test(rpcErr.message||""))
+    return msg(/username_in_use|já está em uso/i.test(rpcErr.message||"")?"Este login já está em uso.":"Não foi possível cadastrar. O login pode já estar em uso.");
+  const other=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,storageKey:"tmp-signup"}});
+  const{data,error}=await other.auth.signUp({email:email(u),password:p});
+  if(error||!data.user)return msg(/signup|disabled|not allowed/i.test(error?.message||"")?"Cadastro temporariamente indisponível nesta conta.":"Não foi possível cadastrar. O login pode já estar em uso.");
+  if(!data.session){const r=await other.auth.signInWithPassword({email:email(u),password:p});if(r.error)return msg("Conta criada, mas não consegui concluir o cadastro.");}
+  const pe=await other.from("profiles").insert({id:data.user.id,username:u,full_name:name,status:"pending"});
+  if(pe.error)return msg("Não foi possível concluir o cadastro (login em uso?).");
+  await other.from("user_roles").insert({user_id:data.user.id,role:"student"});
+  await other.auth.signOut();
+  await sb.from("profiles").update({status:"approved"}).eq("id",data.user.id);
+  renderAdmin();
+}
+function selectStudent(id){selectedStudent=id;renderAdminStudent()}
+async function renderAdminStudent(){
+  const p=(window._students||[]).find(x=>x.id===selectedStudent);if(!p)return;
+  const d=$("#student_detail");if(!d)return;
+  d.innerHTML=`<div class="card"><h2>${esc(p.full_name)}</h2>
+    <button class="small" onclick="adminStudentView('progresso')">Progresso</button>
+    <button class="small sec" onclick="adminStudentView('treinos')">Treinos</button>
+    <button class="small sec" onclick="adminStudentView('comida')">Comida</button>
+    <button class="small sec" onclick="adminStudentView('calendario')">Calendário</button>
+    <div id="content"></div></div>`;
+  viewProgress(p.id,true);
+}
+function adminStudentView(v){
+  const uid=selectedStudent;
+  ({progresso:()=>viewProgress(uid,true),treinos:()=>viewWorkouts(uid,true),comida:()=>viewMeals(uid,true),calendario:()=>viewCalendar(uid,true)}[v])();
+}
+async function adminSuggest(){
+  const{data}=await sb.from("profiles").select("*").eq("status","approved").order("full_name");
+  const students=(data||[]).filter(p=>p.id!==me.id);
+  $("#content").innerHTML=`<div class="card"><h2>Sugerir treino</h2>
+  <label>Para quem</label><select id="s_who"><option value="">Todos os alunos</option>
+  ${students.map(p=>`<option value="${p.id}">${esc(p.full_name)}</option>`).join("")}</select>
+  <label>Título</label><input id="s_title" placeholder="Ex.: Corrida de 5 km">
+  <label>Descrição</label><textarea id="s_desc" rows="3"></textarea>
+  <label>Exercício</label><select id="s_ex">${EXERCISES.map(e=>`<option>${e[0]}</option>`).join("")}</select>
+  <p id="msg"></p><button onclick="sendMission()">Enviar sugestão</button></div>`;
+}
+async function sendMission(){
+  if(!$("#s_title").value.trim())return msg("Informe o título.");
+  const{error}=await sb.from("missions").insert({user_id:$("#s_who").value||null,title:$("#s_title").value.trim(),
+    description:$("#s_desc").value.trim(),exercise:$("#s_ex").value});
+  msg(error?"Não foi possível enviar.":"Sugestão enviada!",error?"err":"ok");
+}
+function adminPublish(){
+  $("#content").innerHTML=`<div class="card"><h2>Publicar para os alunos</h2>
+  <label>Tipo</label><select id="p_kind"><option value="dica">Dica do dia</option><option value="video">Vídeo de treino</option><option value="promo">Promoção</option></select>
+  <label>Título</label><input id="p_title"><label>Texto</label><textarea id="p_body" rows="4"></textarea>
+  <label>Link do YouTube (se for vídeo)</label><input id="p_yt" placeholder="https://www.youtube.com/watch?v=...">
+  <p id="msg"></p><button onclick="publishPost()">Publicar no feed</button></div>`;
+}
+async function publishPost(){
+  if(!$("#p_title").value.trim())return msg("Informe o título.");
+  const{error}=await sb.from("feed_posts").insert({kind:$("#p_kind").value,title:$("#p_title").value.trim(),
+    body:$("#p_body").value.trim(),youtube_url:$("#p_yt").value.trim()||null});
+  msg(error?"Não foi possível publicar.":"Publicado no feed dos alunos!",error?"err":"ok");
+}
+loadMe();
+</script></body></html>
